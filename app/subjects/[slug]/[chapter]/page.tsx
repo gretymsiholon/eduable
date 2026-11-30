@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { Suspense } from "react";
 
 const subjects: Record<
   string,
@@ -57,13 +58,15 @@ function formatTitle(slug: string) {
     .join(" ");
 }
 
-export default async function LessonPage({
-  params,
-  searchParams,
-}: {
+type LessonPageProps = {
   params: Promise<{ slug: string; chapter: string }>;
   searchParams: Promise<{ grade?: string }>;
-}) {
+};
+
+async function LessonContent({
+  params,
+  searchParams,
+}: LessonPageProps) {
   // Prevent prerendering of this route when accessing request-time data.
   await connection();
 
@@ -440,5 +443,23 @@ export default async function LessonPage({
         </div>
       </div>
     </main>
+  );
+}
+
+export default function LessonPage(props: LessonPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-slate-50 p-8">
+          <div className="mx-auto max-w-7xl">
+            <p className="text-sm font-medium text-slate-500">
+              Loading lesson...
+            </p>
+          </div>
+        </main>
+      }
+    >
+      <LessonContent {...props} />
+    </Suspense>
   );
 }
