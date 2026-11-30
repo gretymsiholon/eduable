@@ -43,8 +43,6 @@ const defaultProfile: UserProfile = {
   avatar: "😊",
 };
 
-// Stable external-store functions.
-// Server snapshot is false; browser snapshot is true.
 function subscribeToHydration() {
   return () => {};
 }
@@ -153,6 +151,7 @@ function calculateStreak(
       .filter((value): value is string => Boolean(value))
       .map((value) => {
         const date = new Date(value);
+
         return Number.isNaN(date.getTime())
           ? ""
           : date.toDateString();
@@ -191,12 +190,11 @@ export default function DashboardPage() {
 
   const [profile, setProfile] = useState<UserProfile>(defaultProfile);
   const [progress, setProgress] = useState<LearningProgress[]>([]);
+  const [quizXP, setQuizXP] = useState(0);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // No date calculation during server rendering.
-  // After hydration, the browser can safely read its local date.
   const isClient = useSyncExternalStore(
     subscribeToHydration,
     getClientSnapshot,
@@ -205,15 +203,15 @@ export default function DashboardPage() {
 
   const currentTime = isClient ? new Date() : null;
 
-  // Load dashboard data after authentication is ready.
   useEffect(() => {
     if (authLoading) return;
 
     if (!user) {
-    router.replace("/login");
-    return;
-  }
+      router.replace("/login");
+      return;
+    }
 
+    const currentUser = user;
     let active = true;
 
     async function loadDashboard() {
@@ -225,11 +223,12 @@ export default function DashboardPage() {
           profileResult,
           progressResult,
           achievementsResult,
+          quizResults,
         ] = await Promise.all([
           supabase
             .from("profiles")
             .select("display_name, avatar")
-            .eq("id", user!.id)
+            .eq("id", currentUser.id)
             .maybeSingle(),
 
           supabase
@@ -237,17 +236,23 @@ export default function DashboardPage() {
             .select(
               "subject_slug, grade, chapter_slug, lesson_slug, status, progress_percent, time_spent_seconds, xp_earned, last_accessed_at, completed_at"
             )
-            .eq("user_id", user!.id)
+            .eq("user_id", currentUser.id)
             .order("last_accessed_at", { ascending: false }),
 
           supabase
             .from("user_achievements")
             .select("achievement_id")
-            .eq("user_id", user!.id),
+            .eq("user_id", currentUser.id),
+
+          supabase
+            .from("quiz_results")
+            .select("xp_earned")
+            .eq("user_id", currentUser.id),
         ]);
 
         if (!active) return;
 
+        // Profile
         if (profileResult.error) {
           console.error(
             "Profile loading error:",
@@ -255,24 +260,12 @@ export default function DashboardPage() {
           );
         }
 
-        if (progressResult.error) {
-          console.error(
-            "Progress loading error:",
-            progressResult.error
-          );
-          setError("Unable to load your learning progress.");
-        } else {
-          setProgress(
-            (progressResult.data ?? []) as LearningProgress[]
-          );
-        }
-
-        const metadata = user!.user_metadata ?? {};
+        const metadata = currentUser.user_metadata ?? {};
 
         const fallbackName =
           metadata.display_name ||
           metadata.full_name ||
-          user!.email?.split("@")[0] ||
+          currentUser.email?.split("@")[0] ||
           "Learner";
 
         setProfile({
@@ -281,11 +274,46 @@ export default function DashboardPage() {
           avatar: profileResult.data?.avatar || "😊",
         });
 
+        // Learning progress
+        if (progressResult.error) {
+          console.error(
+            "Progress loading error:",
+            progressResult.error
+          );
+
+          setProgress([]);
+          setError("Unable to load your learning progress.");
+        } else {
+          setProgress(
+            (progressResult.data ?? []) as LearningProgress[]
+          );
+        }
+
+        // Quiz XP
+        if (quizResults.error) {
+          console.error(
+            "Quiz results loading error:",
+            quizResults.error
+          );
+
+          setQuizXP(0);
+        } else {
+          const earnedQuizXP = (quizResults.data ?? []).reduce(
+            (total, result) =>
+              total + (Number(result.xp_earned) || 0),
+            0
+          );
+
+          setQuizXP(earnedQuizXP);
+        }
+
+        // Achievements
         if (achievementsResult.error) {
           console.error(
             "Achievement loading error:",
             achievementsResult.error
           );
+
           setAchievements([]);
         } else {
           const achievementIds = (
@@ -305,6 +333,7 @@ export default function DashboardPage() {
                 "Achievement catalog error:",
                 catalogError
               );
+
               setAchievements([]);
             } else {
               setAchievements((data ?? []) as Achievement[]);
@@ -317,7 +346,9 @@ export default function DashboardPage() {
         console.error("Dashboard loading error:", err);
 
         if (active) {
-          setError("Something went wrong while loading your dashboard.");
+          setError(
+            "Something went wrong while loading your dashboard."
+          );
         }
       } finally {
         if (active) {
@@ -333,7 +364,6 @@ export default function DashboardPage() {
     };
   }, [authLoading, user, router, supabase]);
 
-  // Dashboard statistics.
   const completedLessons = progress.filter(
     (item) =>
       item.status === "completed" || Boolean(item.completed_at)
@@ -345,10 +375,13 @@ export default function DashboardPage() {
     0
   );
 
-  const totalXP = progress.reduce(
-    (total, item) => total + (Number(item.xp_earned) || 0),
+  const progressXP = progress.reduce(
+    (total, item) =>
+      total + (Number(item.xp_earned) || 0),
     0
   );
+
+  const totalXP = progressXP + quizXP;
 
   const streak = calculateStreak(progress, currentTime);
 
@@ -431,6 +464,7 @@ export default function DashboardPage() {
               <p className="text-xs font-medium text-slate-400">
                 Your personal learning space
               </p>
+
               <h1 className="text-lg font-extrabold text-slate-900 sm:text-xl">
                 My Dashboard
               </h1>
