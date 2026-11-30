@@ -5,6 +5,7 @@ import HomepageNavbar, {
 } from "@/components/homepage-navbar";
 import HeroLearningCard from "@/components/homepage/hero-learning-card";
 
+
 const subjects = [
   {
     name: "Mathematics",
@@ -77,33 +78,6 @@ const features = [
   },
 ];
 
-const heroBenefits = [
-  {
-    icon: "🏆",
-    title: "Gamified Learning",
-    detail: "Earn XP and unlock achievements",
-    color: "bg-yellow-100",
-  },
-  {
-    icon: "♿",
-    title: "Inclusive Learning",
-    detail: "Learning that adapts to you",
-    color: "bg-violet-100",
-  },
-  {
-    icon: "📈",
-    title: "Track Your Progress",
-    detail: "Celebrate every milestone",
-    color: "bg-blue-100",
-  },
-  {
-    icon: "🎯",
-    title: "Interactive Activities",
-    detail: "Learn through fun activities",
-    color: "bg-pink-100",
-  },
-];
-
 export default function Home() {
   return (
     <main className="min-h-screen overflow-hidden bg-white text-slate-800">
@@ -166,58 +140,9 @@ export default function Home() {
           <div className="relative mx-auto w-full max-w-xl px-1 sm:px-2">
             <div className="absolute -left-2 top-12 h-16 w-16 rotate-12 rounded-3xl bg-yellow-300 sm:-left-8 sm:h-24 sm:w-24" />
             <div className="absolute -right-2 bottom-12 h-20 w-20 rounded-full bg-violet-200 sm:-right-5 sm:h-28 sm:w-28" />
-
-            <div className="relative rounded-[2rem] border border-white bg-white p-4 shadow-2xl shadow-blue-200/60 sm:p-7">
-              <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-5">
-                <div>
-                  <p className="text-sm font-medium text-slate-400">
-                    Your learning space
-                  </p>
-                  <h3 className="mt-1 text-xl font-extrabold text-slate-800">
-                    Hello, Learner! 👋
-                  </h3>
-                </div>
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-yellow-100 text-2xl">
-                  🌟
-                </div>
+              <div className="relative rounded-[2rem] border border-white bg-white p-4 shadow-2xl shadow-blue-200/60 sm:p-7">
+                <HeroLearningCard />
               </div>
-
-              <HeroLearningCard />
-
-              {/* EduAble benefits */}
-              <div className="mt-6">
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className="font-bold text-slate-800">
-                    What makes EduAble special?
-                  </h4>
-                  <span className="text-xs font-semibold text-violet-600">
-                    Learn your way
-                  </span>
-                </div>
-
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  {heroBenefits.map((benefit) => (
-                    <div
-                      key={benefit.title}
-                      className="rounded-2xl border border-slate-100 bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-md sm:p-4"
-                    >
-                      <div
-                        className={`flex h-10 w-10 items-center justify-center rounded-xl text-xl ${benefit.color}`}
-                      >
-                        {benefit.icon}
-                      </div>
-                      <h5 className="mt-3 text-sm font-extrabold text-slate-800">
-                        {benefit.title}
-                      </h5>
-                      <p className="mt-1 text-xs leading-5 text-slate-500">
-                        {benefit.detail}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
             <div className="absolute -right-2 top-24 hidden rounded-2xl bg-white p-4 shadow-xl sm:-right-7 sm:block">
               <span className="text-2xl">🏆</span>
               <p className="mt-1 text-xs font-bold text-slate-700">
