@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
+import { useState } from "react";
 
 export default function HomepageNavbar() {
   const { user, loading } = useAuth();

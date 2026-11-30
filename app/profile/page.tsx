@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useAuth } from "@/components/auth/auth-provider";
 
 type UserProfile = {
   fullName: string;
@@ -26,6 +27,8 @@ const STORAGE_KEY = "eduable-user-profile";
 export default function ProfilePage() {
   const router = useRouter();
   const supabase = createClient();
+  const { signOut } = useAuth();
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const [profile, setProfile] = useState<UserProfile>(defaultProfile);
   const [userId, setUserId] = useState("");
@@ -34,9 +37,35 @@ export default function ProfilePage() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
 
+  async function handleLogout() {
+    if (loggingOut) return;
+
+    setLoggingOut(true);
+    setError("");
+
+    const logoutError = await signOut();
+
+    if (logoutError) {
+      setError("Unable to log out. Please try again.");
+      setLoggingOut(false);
+    }
+  }
+  
   useEffect(() => {
     let active = true;
+    async function handleLogout() {
+      if (loggingOut) return;
 
+      setLoggingOut(true);
+      setError("");
+
+      const logoutError = await signOut();
+
+      if (logoutError) {
+        setError("Unable to log out. Please try again.");
+        setLoggingOut(false);
+      }
+    }
     async function loadProfile() {
       const {
         data: { user },
@@ -156,20 +185,22 @@ export default function ProfilePage() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-800">
       <header className="border-b border-slate-100 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 md:px-8">
-          <Link
-            href="/"
-            className="text-2xl font-black tracking-tight text-indigo-700"
-          >
-            Edu<span className="text-purple-600">Able</span>
-          </Link>
-
+        <div className="flex items-center gap-2">
           <Link
             href="/dashboard"
             className="rounded-xl bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
           >
-            ← Back to Dashboard
+            ← Dashboard
           </Link>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            className="rounded-xl bg-red-50 px-4 py-2 text-sm font-bold text-red-600 transition hover:bg-red-100 disabled:opacity-50"
+          >
+            {loggingOut ? "Logging out..." : "Log out"}
+          </button>
         </div>
       </header>
 

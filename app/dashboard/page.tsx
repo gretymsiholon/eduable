@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import AppSidebar from "@/components/app-sidebar";
 
 const subjects = [
   { name: "Mathematics", chapter: "Fractions & Decimals", progress: 75, lessons: "9 of 12 lessons", icon: "🔢", color: "bg-blue-100", bar: "bg-blue-600", text: "text-blue-700" },
@@ -54,44 +55,7 @@ export default function DashboardPage() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-800">
       <div className="flex min-h-screen">
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-100 bg-white px-5 py-7 lg:flex">
-          <Link href="/" className="flex items-center gap-2.5 px-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 text-xl font-bold text-white">E</div>
-            <span className="text-2xl font-extrabold text-slate-900">Edu<span className="text-blue-600">Able</span></span>
-          </Link>
-
-          <div className="mt-12">
-            <p className="px-3 text-xs font-bold uppercase tracking-widest text-slate-400">Learning Space</p>
-            <nav className="mt-4 flex flex-col gap-2">
-              {[
-                { label: "Dashboard", icon: "⌂", href: "/dashboard", active: true },
-                { label: "Explore Subjects", icon: "◎", href: "/subjects" },
-                { label: "My Progress", icon: "▥", href: "/progress" },
-                { label: "Achievements", icon: "♕", href: "/achievements" },
-              ].map((item) => (
-                <Link key={item.label} href={item.href} aria-current={item.active ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${item.active ? "bg-blue-50 text-blue-700" : "text-slate-500 hover:bg-slate-50 hover:text-blue-700"}`}>
-                  <span className="text-xl" aria-hidden="true">{item.icon}</span>{item.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
-
-          <div className="mt-10">
-            <p className="px-3 text-xs font-bold uppercase tracking-widest text-slate-400">Preferences</p>
-            <nav className="mt-4 flex flex-col gap-2">
-              <Link href="/accessibility" className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-blue-700"><span className="text-xl" aria-hidden="true">♿</span>Accessibility</Link>
-              <Link href="/settings" className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-blue-700"><span className="text-xl" aria-hidden="true">⚙</span>Settings</Link>
-            </nav>
-          </div>
-
-          <div className="mt-auto rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 p-5 text-white">
-            <div className="text-3xl">🌈</div>
-            <h3 className="mt-3 font-bold">Keep growing!</h3>
-            <p className="mt-2 text-xs leading-5 text-blue-100">Every small step brings you closer to your goals.</p>
-            <Link href="/subjects" className="mt-4 inline-block rounded-lg bg-yellow-300 px-4 py-2 text-xs font-bold text-blue-950 hover:bg-yellow-200">Start learning →</Link>
-          </div>
-        </aside>
+        <AppSidebar />
 
         <div className="min-w-0 flex-1">
           <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-100 bg-white/90 px-5 py-4 backdrop-blur-lg sm:px-8 lg:px-10">
