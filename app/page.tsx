@@ -303,7 +303,7 @@ export default function Home() {
           </div>
         </div>
         <div className="mx-auto mt-10 max-w-7xl border-t border-white/10 pt-6 text-xs text-slate-500">
-          © {new Date().getFullYear()} EduAble. Learning without limits.
+         © 2026 EduAble. Learning without limits.
         </div>
       </footer>
     </main>
