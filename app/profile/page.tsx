@@ -50,7 +50,7 @@ export default function ProfilePage() {
       setLoggingOut(false);
     }
   }
-  
+
   useEffect(() => {
     let active = true;
     async function handleLogout() {
@@ -185,22 +185,31 @@ export default function ProfilePage() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-800">
       <header className="border-b border-slate-100 bg-white">
-        <div className="flex items-center gap-2">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 md:px-8">
           <Link
-            href="/dashboard"
-            className="rounded-xl bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+            href="/"
+            className="text-2xl font-black tracking-tight text-indigo-700"
           >
-            ← Dashboard
+            Edu<span className="text-purple-600">Able</span>
           </Link>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={loggingOut}
-            className="rounded-xl bg-red-50 px-4 py-2 text-sm font-bold text-red-600 transition hover:bg-red-100 disabled:opacity-50"
-          >
-            {loggingOut ? "Logging out..." : "Log out"}
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/dashboard"
+              className="rounded-xl bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+            >
+              ← Dashboard
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="rounded-xl bg-red-50 px-4 py-2 text-sm font-bold text-red-600 transition hover:bg-red-100 disabled:opacity-50"
+            >
+              {loggingOut ? "Logging out..." : "Log out"}
+            </button>
+          </div>
         </div>
       </header>
 
