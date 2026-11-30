@@ -17,13 +17,31 @@ export default function AchievementsPage() {
   const [progress, setProgress] = useState<LearningProgress>({ results: [], totalXp: 0 });
   const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => {
-    // Load browser-stored progress after the page mounts.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setProgress(getLearningProgress());
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoaded(true);
-  }, []);
+useEffect(() => {
+  let isMounted = true;
+
+  async function loadProgress() {
+    try {
+      const data = await getLearningProgress();
+
+      if (isMounted) {
+        setProgress(data);
+      }
+    } catch (error) {
+      console.error("Failed to load learning progress:", error);
+    } finally {
+      if (isMounted) {
+        setLoaded(true);
+      }
+    }
+  }
+
+  loadProgress();
+
+  return () => {
+    isMounted = false;
+  };
+}, []);
 
   const completedChapters = useMemo(() => new Set(progress.results.map((item) => `${item.subjectSlug}/${item.chapterSlug}/grade-${item.grade}`)).size, [progress.results]);
   const perfectScores = progress.results.filter((item) => item.percentage === 100).length;

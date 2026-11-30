@@ -38,13 +38,31 @@ export default function ProgressPage() {
   const [loaded, setLoaded] = useState(false);
   const [subjectFilter, setSubjectFilter] = useState("all");
 
-  useEffect(() => {
-    // Load browser-stored progress after the page mounts.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setProgress(getLearningProgress());
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoaded(true);
-  }, []);
+useEffect(() => {
+  let isMounted = true;
+
+  async function loadProgress() {
+    try {
+      const data = await getLearningProgress();
+
+      if (isMounted) {
+        setProgress(data);
+      }
+    } catch (error) {
+      console.error("Failed to load learning progress:", error);
+    } finally {
+      if (isMounted) {
+        setLoaded(true);
+      }
+    }
+  }
+
+  loadProgress();
+
+  return () => {
+    isMounted = false;
+  };
+}, []);
 
   const results = progress.results;
   const completedChapters = useMemo(() => new Set(results.map((item) => `${item.subjectSlug}/${item.chapterSlug}/grade-${item.grade}`)).size, [results]);
