@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { saveQuizResult } from "@/lib/learning-progress";
+import { Suspense } from "react";
 
 type Question = {
   question: string;
@@ -224,7 +225,7 @@ function formatTitle(slug: string) {
     .join(" ");
 }
 
-export default function QuizPage() {
+function QuizContent() {
   const params = useParams<{ slug: string; chapter: string }>();
   const searchParams = useSearchParams();
   const slug = params.slug;
@@ -529,5 +530,20 @@ export default function QuizPage() {
         )}
       </div>
     </main>
+  );
+}
+export default function QuizPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-slate-50 p-8">
+          <p className="text-sm font-medium text-slate-500">
+            Loading quiz...
+          </p>
+        </main>
+      }
+    >
+      <QuizContent />
+    </Suspense>
   );
 }
