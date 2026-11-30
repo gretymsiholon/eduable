@@ -43,6 +43,20 @@ const defaultProfile: UserProfile = {
   avatar: "😊",
 };
 
+// Stable external-store functions.
+// Server snapshot is false; browser snapshot is true.
+function subscribeToHydration() {
+  return () => {};
+}
+
+function getClientSnapshot() {
+  return true;
+}
+
+function getServerSnapshot() {
+  return false;
+}
+
 const subjects = [
   {
     slug: "mathematics",
@@ -77,6 +91,8 @@ function formatLabel(value: string) {
 }
 
 function formatDuration(seconds: number) {
+  if (seconds < 60) return "<1 min";
+
   const hours = seconds / 3600;
 
   if (hours < 1) {
@@ -98,11 +114,12 @@ function formatActivityTime(
 
   if (Number.isNaN(date.getTime())) return "Recently";
 
-  const today = currentTime;
-  const yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
+  const today = currentTime.toDateString();
 
-  if (date.toDateString() === today.toDateString()) {
+  const yesterday = new Date(currentTime);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  if (date.toDateString() === today) {
     return `Today, ${date.toLocaleTimeString("en-US", {
       hour: "2-digit",
       minute: "2-digit",
@@ -134,23 +151,30 @@ function calculateStreak(
     progress
       .map((item) => item.last_accessed_at)
       .filter((value): value is string => Boolean(value))
-      .map((value) => new Date(value).toDateString())
+      .map((value) => {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime())
+          ? ""
+          : date.toDateString();
+      })
+      .filter(Boolean)
   );
 
-  const today = currentTime;
+  const today = new Date(currentTime);
   const yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
+  yesterday.setDate(yesterday.getDate() - 1);
 
-  const startDate = activeDays.has(today.toDateString())
-    ? today
-    : yesterday;
+  let cursor: Date;
 
-  if (!activeDays.has(startDate.toDateString())) {
+  if (activeDays.has(today.toDateString())) {
+    cursor = today;
+  } else if (activeDays.has(yesterday.toDateString())) {
+    cursor = yesterday;
+  } else {
     return 0;
   }
 
   let streak = 0;
-  const cursor = new Date(startDate);
 
   while (activeDays.has(cursor.toDateString())) {
     streak++;
@@ -170,19 +194,25 @@ export default function DashboardPage() {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const currentTime = useSyncExternalStore(
-    subscribeToTime,
-    getCurrentTime,
-    getServerTime
+
+  // No date calculation during server rendering.
+  // After hydration, the browser can safely read its local date.
+  const isClient = useSyncExternalStore(
+    subscribeToHydration,
+    getClientSnapshot,
+    getServerSnapshot
   );
 
+  const currentTime = isClient ? new Date() : null;
+
+  // Load dashboard data after authentication is ready.
   useEffect(() => {
     if (authLoading) return;
 
     if (!user) {
-      router.replace("/login");
-      return;
-    }
+    router.replace("/login");
+    return;
+  }
 
     let active = true;
 
@@ -192,9 +222,9 @@ export default function DashboardPage() {
 
       try {
         const [
-          { data: profileData },
-          { data: progressData, error: progressError },
-          { data: userAchievements, error: achievementError },
+          profileResult,
+          progressResult,
+          achievementsResult,
         ] = await Promise.all([
           supabase
             .from("profiles")
@@ -218,6 +248,25 @@ export default function DashboardPage() {
 
         if (!active) return;
 
+        if (profileResult.error) {
+          console.error(
+            "Profile loading error:",
+            profileResult.error
+          );
+        }
+
+        if (progressResult.error) {
+          console.error(
+            "Progress loading error:",
+            progressResult.error
+          );
+          setError("Unable to load your learning progress.");
+        } else {
+          setProgress(
+            (progressResult.data ?? []) as LearningProgress[]
+          );
+        }
+
         const metadata = user!.user_metadata ?? {};
 
         const fallbackName =
@@ -228,43 +277,47 @@ export default function DashboardPage() {
 
         setProfile({
           displayName:
-            profileData?.display_name || fallbackName,
-          avatar: profileData?.avatar || "😊",
+            profileResult.data?.display_name || fallbackName,
+          avatar: profileResult.data?.avatar || "😊",
         });
 
-        if (progressError) {
-          setError("Unable to load your learning progress.");
-        } else {
-          setProgress((progressData ?? []) as LearningProgress[]);
-        }
-
-        if (achievementError) {
+        if (achievementsResult.error) {
+          console.error(
+            "Achievement loading error:",
+            achievementsResult.error
+          );
           setAchievements([]);
         } else {
-          const achievementIds = (userAchievements ?? []).map(
-            (item) => item.achievement_id
-          );
+          const achievementIds = (
+            achievementsResult.data ?? []
+          ).map((item) => item.achievement_id);
 
           if (achievementIds.length > 0) {
-            const { data: achievementData } = await supabase
+            const { data, error: catalogError } = await supabase
               .from("achievements")
               .select("id, title, description, icon")
               .in("id", achievementIds);
 
             if (!active) return;
 
-            setAchievements(
-              (achievementData ?? []) as Achievement[]
-            );
+            if (catalogError) {
+              console.error(
+                "Achievement catalog error:",
+                catalogError
+              );
+              setAchievements([]);
+            } else {
+              setAchievements((data ?? []) as Achievement[]);
+            }
           } else {
             setAchievements([]);
           }
         }
-      } catch (error) {
-        console.error("Failed to load dashboard:", error);
+      } catch (err) {
+        console.error("Dashboard loading error:", err);
 
         if (active) {
-          setError("Unable to load your dashboard data.");
+          setError("Something went wrong while loading your dashboard.");
         }
       } finally {
         if (active) {
@@ -280,6 +333,7 @@ export default function DashboardPage() {
     };
   }, [authLoading, user, router, supabase]);
 
+  // Dashboard statistics.
   const completedLessons = progress.filter(
     (item) =>
       item.status === "completed" || Boolean(item.completed_at)
@@ -331,17 +385,7 @@ export default function DashboardPage() {
         : "Start your first lesson",
     };
   });
-  function subscribeToTime() {
-    return () => {};
-  }
 
-  function getCurrentTime() {
-    return new Date();
-  }
-
-  function getServerTime() {
-    return null;
-  }
   const activities = progress.slice(0, 3);
 
   const stats = [
@@ -368,7 +412,8 @@ export default function DashboardPage() {
     },
     {
       label: "Learning Streak",
-      value: loading || !currentTime ? "—" : `${streak} days`,
+      value:
+        loading || !isClient ? "—" : `${streak} days`,
       icon: "🔥",
       bg: "bg-orange-50",
       change: "Consecutive learning days",
@@ -407,6 +452,7 @@ export default function DashboardPage() {
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-yellow-200 text-lg">
                   {profile.avatar}
                 </div>
+
                 <span className="hidden text-sm font-bold text-slate-700 sm:block">
                   {profile.displayName}
                 </span>
@@ -415,6 +461,7 @@ export default function DashboardPage() {
           </header>
 
           <div className="mx-auto max-w-7xl space-y-8 px-5 py-8 pb-24 sm:px-8 lg:px-10 lg:pb-8">
+            {/* Welcome */}
             <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-700 via-blue-600 to-violet-600 p-7 text-white sm:p-9">
               <div className="absolute -right-10 -top-20 h-64 w-64 rounded-full bg-white/10" />
               <div className="absolute bottom-[-90px] right-40 h-52 w-52 rounded-full bg-violet-300/20" />
@@ -457,11 +504,13 @@ export default function DashboardPage() {
               </div>
             )}
 
+            {/* Overview */}
             <section>
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-lg font-extrabold text-slate-900">
                   Your learning overview
                 </h2>
+
                 <span className="text-xs font-medium text-slate-400">
                   All time
                 </span>
@@ -477,6 +526,7 @@ export default function DashboardPage() {
                       <p className="text-sm font-medium text-slate-500">
                         {stat.label}
                       </p>
+
                       <span
                         className={`flex h-10 w-10 items-center justify-center rounded-xl text-xl ${stat.bg}`}
                       >
@@ -496,12 +546,14 @@ export default function DashboardPage() {
               </div>
             </section>
 
+            {/* Continue Learning */}
             <section>
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-lg font-extrabold text-slate-900">
                     Continue learning
                   </h2>
+
                   <p className="mt-1 text-sm text-slate-500">
                     Pick up where you left off.
                   </p>
@@ -572,6 +624,7 @@ export default function DashboardPage() {
               </div>
             </section>
 
+            {/* Activity and Achievements */}
             <div className="grid gap-6 xl:grid-cols-5">
               <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm xl:col-span-3">
                 <div className="flex items-center justify-between">
@@ -595,7 +648,8 @@ export default function DashboardPage() {
                   ) : activities.length > 0 ? (
                     activities.map((activity, index) => {
                       const subject = subjects.find(
-                        (item) => item.slug === activity.subject_slug
+                        (item) =>
+                          item.slug === activity.subject_slug
                       );
 
                       return (
@@ -633,9 +687,11 @@ export default function DashboardPage() {
                   ) : (
                     <div className="py-8 text-center">
                       <p className="text-3xl">📖</p>
+
                       <p className="mt-3 text-sm font-semibold text-slate-700">
                         No learning activity yet
                       </p>
+
                       <p className="mt-1 text-xs text-slate-400">
                         Your recent lessons will appear here.
                       </p>
@@ -677,6 +733,7 @@ export default function DashboardPage() {
                           <h3 className="text-sm font-bold text-slate-800">
                             {achievement.title}
                           </h3>
+
                           <p className="mt-1 text-xs text-slate-400">
                             {achievement.description}
                           </p>
@@ -686,9 +743,11 @@ export default function DashboardPage() {
                   ) : (
                     <div className="py-8 text-center">
                       <p className="text-3xl">🏆</p>
+
                       <p className="mt-3 text-sm font-semibold text-slate-700">
                         Your journey starts here!
                       </p>
+
                       <p className="mt-1 text-xs text-slate-400">
                         Complete lessons and quizzes to earn achievements.
                       </p>
@@ -698,6 +757,7 @@ export default function DashboardPage() {
               </section>
             </div>
 
+            {/* Reminder */}
             <section className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-yellow-100 bg-yellow-50 p-6 sm:flex-row">
               <div className="flex items-center gap-4">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-yellow-200 text-2xl">
@@ -708,6 +768,7 @@ export default function DashboardPage() {
                   <h2 className="font-extrabold text-slate-900">
                     A little reminder
                   </h2>
+
                   <p className="mt-1 text-sm text-slate-600">
                     Progress is progress, no matter how small. Keep being curious!
                   </p>
