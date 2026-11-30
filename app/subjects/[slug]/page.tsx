@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { notFound, useParams, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 type Chapter = {
   title: string;
@@ -233,7 +233,7 @@ const subjects: Record<string, Subject> = {
   },
 };
 
-export default function SubjectDetailPage() {
+function SubjectDetailContent() {
   const params = useParams<{ slug: string }>();
   const searchParams = useSearchParams();
 
@@ -480,5 +480,21 @@ export default function SubjectDetailPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function SubjectDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-50 p-8">
+          <p className="text-sm font-medium text-slate-500">
+            Loading subject...
+          </p>
+        </div>
+      }
+    >
+      <SubjectDetailContent />
+    </Suspense>
   );
 }
