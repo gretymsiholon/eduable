@@ -2,7 +2,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/auth/auth-provider";
@@ -83,15 +88,18 @@ function formatDuration(seconds: number) {
     : `${hours.toFixed(1)}h`;
 }
 
-function formatActivityTime(value: string | null) {
-  if (!value) return "Recently";
+function formatActivityTime(
+  value: string | null,
+  currentTime: Date | null
+) {
+  if (!value || !currentTime) return "Recently";
 
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) return "Recently";
 
-  const today = new Date();
-  const yesterday = new Date();
+  const today = currentTime;
+  const yesterday = new Date(today);
   yesterday.setDate(today.getDate() - 1);
 
   if (date.toDateString() === today.toDateString()) {
@@ -116,7 +124,12 @@ function formatActivityTime(value: string | null) {
   });
 }
 
-function calculateStreak(progress: LearningProgress[]) {
+function calculateStreak(
+  progress: LearningProgress[],
+  currentTime: Date | null
+) {
+  if (!currentTime) return 0;
+
   const activeDays = new Set(
     progress
       .map((item) => item.last_accessed_at)
@@ -124,8 +137,8 @@ function calculateStreak(progress: LearningProgress[]) {
       .map((value) => new Date(value).toDateString())
   );
 
-  const today = new Date();
-  const yesterday = new Date();
+  const today = currentTime;
+  const yesterday = new Date(today);
   yesterday.setDate(today.getDate() - 1);
 
   const startDate = activeDays.has(today.toDateString())
@@ -157,6 +170,11 @@ export default function DashboardPage() {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const currentTime = useSyncExternalStore(
+    subscribeToTime,
+    getCurrentTime,
+    getServerTime
+  );
 
   useEffect(() => {
     if (authLoading) return;
@@ -172,76 +190,87 @@ export default function DashboardPage() {
       setLoading(true);
       setError("");
 
-      const [
-        { data: profileData },
-        { data: progressData, error: progressError },
-        { data: userAchievements, error: achievementError },
-      ] = await Promise.all([
-        supabase
-          .from("profiles")
-          .select("display_name, avatar")
-          .eq("id", user!.id)
-          .maybeSingle(),
+      try {
+        const [
+          { data: profileData },
+          { data: progressData, error: progressError },
+          { data: userAchievements, error: achievementError },
+        ] = await Promise.all([
+          supabase
+            .from("profiles")
+            .select("display_name, avatar")
+            .eq("id", user!.id)
+            .maybeSingle(),
 
-        supabase
-          .from("learning_progress")
-          .select(
-            "subject_slug, grade, chapter_slug, lesson_slug, status, progress_percent, time_spent_seconds, xp_earned, last_accessed_at, completed_at"
-          )
-          .eq("user_id", user!.id)
-          .order("last_accessed_at", { ascending: false }),
+          supabase
+            .from("learning_progress")
+            .select(
+              "subject_slug, grade, chapter_slug, lesson_slug, status, progress_percent, time_spent_seconds, xp_earned, last_accessed_at, completed_at"
+            )
+            .eq("user_id", user!.id)
+            .order("last_accessed_at", { ascending: false }),
 
-        supabase
-          .from("user_achievements")
-          .select("achievement_id")
-          .eq("user_id", user!.id),
-      ]);
+          supabase
+            .from("user_achievements")
+            .select("achievement_id")
+            .eq("user_id", user!.id),
+        ]);
 
-      if (!active) return;
+        if (!active) return;
 
-      const metadata = user!.user_metadata ?? {};
-      const fallbackName =
-        metadata.display_name ||
-        metadata.full_name ||
-        user!.email?.split("@")[0] ||
-        "Learner";
+        const metadata = user!.user_metadata ?? {};
 
-      setProfile({
-        displayName:
-          profileData?.display_name || fallbackName,
-        avatar: profileData?.avatar || "😊",
-      });
+        const fallbackName =
+          metadata.display_name ||
+          metadata.full_name ||
+          user!.email?.split("@")[0] ||
+          "Learner";
 
-      if (progressError) {
-        setError("Unable to load your learning progress.");
-      } else {
-        setProgress((progressData ?? []) as LearningProgress[]);
-      }
+        setProfile({
+          displayName:
+            profileData?.display_name || fallbackName,
+          avatar: profileData?.avatar || "😊",
+        });
 
-      if (achievementError) {
-        setAchievements([]);
-      } else {
-        const achievementIds = (userAchievements ?? []).map(
-          (item) => item.achievement_id
-        );
-
-        if (achievementIds.length > 0) {
-          const { data: achievementData } = await supabase
-            .from("achievements")
-            .select("id, title, description, icon")
-            .in("id", achievementIds);
-
-          if (!active) return;
-
-          setAchievements(
-            (achievementData ?? []) as Achievement[]
-          );
+        if (progressError) {
+          setError("Unable to load your learning progress.");
         } else {
+          setProgress((progressData ?? []) as LearningProgress[]);
+        }
+
+        if (achievementError) {
           setAchievements([]);
+        } else {
+          const achievementIds = (userAchievements ?? []).map(
+            (item) => item.achievement_id
+          );
+
+          if (achievementIds.length > 0) {
+            const { data: achievementData } = await supabase
+              .from("achievements")
+              .select("id, title, description, icon")
+              .in("id", achievementIds);
+
+            if (!active) return;
+
+            setAchievements(
+              (achievementData ?? []) as Achievement[]
+            );
+          } else {
+            setAchievements([]);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to load dashboard:", error);
+
+        if (active) {
+          setError("Unable to load your dashboard data.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
         }
       }
-
-      setLoading(false);
     }
 
     loadDashboard();
@@ -257,7 +286,8 @@ export default function DashboardPage() {
   ).length;
 
   const totalSeconds = progress.reduce(
-    (total, item) => total + (Number(item.time_spent_seconds) || 0),
+    (total, item) =>
+      total + (Number(item.time_spent_seconds) || 0),
     0
   );
 
@@ -266,7 +296,7 @@ export default function DashboardPage() {
     0
   );
 
-  const streak = calculateStreak(progress);
+  const streak = calculateStreak(progress, currentTime);
 
   const subjectProgress = subjects.map((subject) => {
     const records = progress.filter(
@@ -301,7 +331,17 @@ export default function DashboardPage() {
         : "Start your first lesson",
     };
   });
+  function subscribeToTime() {
+    return () => {};
+  }
 
+  function getCurrentTime() {
+    return new Date();
+  }
+
+  function getServerTime() {
+    return null;
+  }
   const activities = progress.slice(0, 3);
 
   const stats = [
@@ -328,7 +368,7 @@ export default function DashboardPage() {
     },
     {
       label: "Learning Streak",
-      value: loading ? "—" : `${streak} days`,
+      value: loading || !currentTime ? "—" : `${streak} days`,
       icon: "🔥",
       bg: "bg-orange-50",
       change: "Consecutive learning days",
@@ -582,7 +622,10 @@ export default function DashboardPage() {
                           </div>
 
                           <span className="hidden text-xs text-slate-400 sm:block">
-                            {formatActivityTime(activity.last_accessed_at)}
+                            {formatActivityTime(
+                              activity.last_accessed_at,
+                              currentTime
+                            )}
                           </span>
                         </div>
                       );
