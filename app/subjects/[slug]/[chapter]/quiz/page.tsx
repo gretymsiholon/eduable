@@ -1,11 +1,10 @@
-// chapter quiz page
+
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { saveQuizResult } from "@/lib/learning-progress";
-import { Suspense } from "react";
 
 type Question = {
   question: string;
@@ -20,7 +19,8 @@ const quizQuestions: Record<string, Question[]> = {
       question: "What is 25 + 17?",
       options: ["32", "42", "45", "52"],
       answer: 1,
-      explanation: "25 + 17 = 42. You can calculate this by adding 20 + 10 and then 5 + 7.",
+      explanation:
+        "25 + 17 = 42. You can calculate this by adding 20 + 10 and then 5 + 7.",
     },
     {
       question: "What is the place value of 5 in 352?",
@@ -44,15 +44,18 @@ const quizQuestions: Record<string, Question[]> = {
       question: "Which number is the largest?",
       options: ["245", "254", "425", "452"],
       answer: 3,
-      explanation: "452 is the largest number because it has 4 hundreds and 5 tens.",
+      explanation:
+        "452 is the largest number because it has 4 hundreds and 5 tens.",
     },
   ],
+
   science: [
     {
       question: "Which of these is a living thing?",
       options: ["Rock", "Water", "Tree", "Air"],
       answer: 2,
-      explanation: "A tree is a living organism because it grows, needs nutrients, and reproduces.",
+      explanation:
+        "A tree is a living organism because it grows, needs nutrients, and reproduces.",
     },
     {
       question: "Which organ pumps blood throughout the body?",
@@ -79,12 +82,14 @@ const quizQuestions: Record<string, Question[]> = {
       explanation: "A solid has a fixed shape and volume.",
     },
   ],
+
   indonesian: [
     {
       question: "What is the main idea of a paragraph called?",
       options: ["Main idea", "Punctuation", "Title", "Dialogue"],
       answer: 0,
-      explanation: "The main idea is the central point or message of a paragraph.",
+      explanation:
+        "The main idea is the central point or message of a paragraph.",
     },
     {
       question: "Which of these is a question mark?",
@@ -96,21 +101,33 @@ const quizQuestions: Record<string, Question[]> = {
       question: "Which word is a noun?",
       options: ["Run", "Beautiful", "School", "Quickly"],
       answer: 2,
-      explanation: "A noun names a person, place, thing, or idea. School is a place.",
+      explanation:
+        "A noun names a person, place, thing, or idea. School is a place.",
     },
     {
       question: "What is a synonym?",
-      options: ["A word with a similar meaning", "A word with opposite meaning", "A punctuation mark", "A sentence"],
+      options: [
+        "A word with a similar meaning",
+        "A word with opposite meaning",
+        "A punctuation mark",
+        "A sentence",
+      ],
       answer: 0,
       explanation: "Synonyms are words that have similar meanings.",
     },
     {
       question: "Which sentence uses correct punctuation?",
-      options: ["Where are you.", "Where are you?", "Where are you!", "Where are you,"],
+      options: [
+        "Where are you.",
+        "Where are you?",
+        "Where are you!",
+        "Where are you,",
+      ],
       answer: 1,
       explanation: "A question should end with a question mark.",
     },
   ],
+
   english: [
     {
       question: "What is the plural form of 'child'?",
@@ -126,7 +143,12 @@ const quizQuestions: Record<string, Question[]> = {
     },
     {
       question: "Choose the correct sentence.",
-      options: ["She are happy.", "She am happy.", "She is happy.", "She be happy."],
+      options: [
+        "She are happy.",
+        "She am happy.",
+        "She is happy.",
+        "She be happy.",
+      ],
       answer: 2,
       explanation: "We use 'is' with he, she, and it.",
     },
@@ -143,50 +165,80 @@ const quizQuestions: Record<string, Question[]> = {
       explanation: "Good morning is a common greeting.",
     },
   ],
+
   "social-studies": [
     {
       question: "What is the capital city of Indonesia?",
       options: ["Bandung", "Surabaya", "Jakarta", "Medan"],
       answer: 2,
-      explanation: "Jakarta is the capital city commonly taught in this sample quiz.",
+      explanation:
+        "Jakarta is the capital city commonly taught in this sample quiz.",
     },
     {
       question: "What do we call a drawing of an area from above?",
       options: ["Map", "Story", "Poem", "Calendar"],
       answer: 0,
-      explanation: "A map represents an area and helps us understand locations.",
+      explanation:
+        "A map represents an area and helps us understand locations.",
     },
     {
       question: "Which is an example of cultural diversity?",
-      options: ["One language only", "Different traditional dances", "One type of food", "One kind of clothing"],
+      options: [
+        "One language only",
+        "Different traditional dances",
+        "One type of food",
+        "One kind of clothing",
+      ],
       answer: 1,
-      explanation: "Different traditional dances represent cultural diversity.",
+      explanation:
+        "Different traditional dances represent cultural diversity.",
     },
     {
       question: "What is a community?",
-      options: ["A group of people living or working together", "A single building", "A type of animal", "A mountain"],
+      options: [
+        "A group of people living or working together",
+        "A single building",
+        "A type of animal",
+        "A mountain",
+      ],
       answer: 0,
-      explanation: "A community is a group of people connected by where they live or shared activities.",
+      explanation:
+        "A community is a group of people connected by where they live or shared activities.",
     },
     {
       question: "Which activity helps protect the environment?",
-      options: ["Throwing rubbish into rivers", "Cutting all trees", "Recycling waste", "Burning plastic"],
+      options: [
+        "Throwing rubbish into rivers",
+        "Cutting all trees",
+        "Recycling waste",
+        "Burning plastic",
+      ],
       answer: 2,
-      explanation: "Recycling helps reduce waste and protect the environment.",
+      explanation:
+        "Recycling helps reduce waste and protect the environment.",
     },
   ],
+
   arts: [
     {
-      question: "Which of these are primary colors in traditional painting?",
-      options: ["Green, orange, purple", "Red, yellow, blue", "Black, white, grey", "Pink, brown, grey"],
+      question:
+        "Which of these are primary colors in traditional painting?",
+      options: [
+        "Green, orange, purple",
+        "Red, yellow, blue",
+        "Black, white, grey",
+        "Pink, brown, grey",
+      ],
       answer: 1,
-      explanation: "Red, yellow, and blue are traditionally taught as primary colors in painting.",
+      explanation:
+        "Red, yellow, and blue are traditionally taught as primary colors in painting.",
     },
     {
       question: "What tool is commonly used for drawing?",
       options: ["Spoon", "Pencil", "Plate", "Bottle"],
       answer: 1,
-      explanation: "A pencil is commonly used to draw lines and sketches.",
+      explanation:
+        "A pencil is commonly used to draw lines and sketches.",
     },
     {
       question: "What do we call the speed of music?",
@@ -216,6 +268,7 @@ const subjectNames: Record<string, string> = {
   english: "English",
   "social-studies": "Social Studies",
   arts: "Arts & Creativity",
+  "arts-creativity": "Arts & Creativity",
 };
 
 function formatTitle(slug: string) {
@@ -228,27 +281,39 @@ function formatTitle(slug: string) {
 function QuizContent() {
   const params = useParams<{ slug: string; chapter: string }>();
   const searchParams = useSearchParams();
+
   const slug = params.slug;
   const chapter = params.chapter;
   const grade = searchParams.get("grade") || "4";
+
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [answers, setAnswers] = useState<number[]>([]);
   const [finished, setFinished] = useState(false);
+  const [savingResult, setSavingResult] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
-  const questions = quizQuestions[slug] || quizQuestions.mathematics;
+  const questions =
+    quizQuestions[slug] ||
+    quizQuestions[slug === "arts-creativity" ? "arts" : "mathematics"];
+
   const subjectName = subjectNames[slug] || "Learning";
   const question = questions[currentQuestion];
+
   const score = answers.reduce(
     (total, answer, index) =>
-      total + (answer === questions[index].answer ? 1 : 0),
+      total + (answer === questions[index]?.answer ? 1 : 0),
     0
   );
 
+  const percentage = Math.round((score / questions.length) * 100);
+  const xpEarned = score * 10 + 5;
+
   function handleAnswer(index: number) {
-    if (selectedAnswer !== null) return;
+    if (selectedAnswer !== null || savingResult) return;
 
     setSelectedAnswer(index);
+
     setAnswers((previous) => {
       const updated = [...previous];
       updated[currentQuestion] = index;
@@ -256,13 +321,20 @@ function QuizContent() {
     });
   }
 
-  function handleNext() {
+  async function handleNext() {
+    if (selectedAnswer === null || savingResult) return;
+
     if (currentQuestion < questions.length - 1) {
       setCurrentQuestion((previous) => previous + 1);
       setSelectedAnswer(null);
-    } else {
-      const xpEarned = score * 10 + 5;
-      saveQuizResult({
+      return;
+    }
+
+    setSavingResult(true);
+    setSaveError("");
+
+    try {
+      await saveQuizResult({
         subjectSlug: slug,
         subjectName,
         chapterSlug: chapter,
@@ -270,10 +342,21 @@ function QuizContent() {
         grade,
         score,
         totalQuestions: questions.length,
-        percentage: Math.round((score / questions.length) * 100),
+        percentage,
         xpEarned,
+        answers,
+        durationSeconds: 0,
       });
+
       setFinished(true);
+    } catch (error) {
+      console.error("Unable to save quiz result:", error);
+
+      setSaveError(
+        "Your quiz result could not be saved. Please try again."
+      );
+    } finally {
+      setSavingResult(false);
     }
   }
 
@@ -282,21 +365,25 @@ function QuizContent() {
     setSelectedAnswer(null);
     setAnswers([]);
     setFinished(false);
+    setSavingResult(false);
+    setSaveError("");
   }
-
-  const percentage = Math.round((score / questions.length) * 100);
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-800">
       <header className="border-b border-slate-100 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 md:px-8">
-          <Link href="/" className="text-2xl font-black text-indigo-700">
+          <Link
+            href="/"
+            className="text-2xl font-black text-indigo-700"
+            aria-label="EduAble home"
+          >
             Edu<span className="text-purple-600">Able</span>
           </Link>
 
           <Link
             href={`/subjects/${slug}/${chapter}?grade=${grade}`}
-            className="text-sm font-semibold text-slate-600 hover:text-indigo-600"
+            className="text-sm font-semibold text-slate-600 transition hover:text-indigo-600"
           >
             ← Back to Lesson
           </Link>
@@ -325,9 +412,11 @@ function QuizContent() {
                 <span className="text-slate-600">
                   Question {currentQuestion + 1} of {questions.length}
                 </span>
+
                 <span className="text-indigo-600">
                   {Math.round(
-                    ((currentQuestion + (selectedAnswer !== null ? 1 : 0)) /
+                    ((currentQuestion +
+                      (selectedAnswer !== null ? 1 : 0)) /
                       questions.length) *
                       100
                   )}
@@ -339,7 +428,9 @@ function QuizContent() {
                 className="h-3 overflow-hidden rounded-full bg-slate-100"
                 role="progressbar"
                 aria-label="Quiz progress"
-                aria-valuenow={currentQuestion + (selectedAnswer !== null ? 1 : 0)}
+                aria-valuenow={
+                  currentQuestion + (selectedAnswer !== null ? 1 : 0)
+                }
                 aria-valuemin={0}
                 aria-valuemax={questions.length}
               >
@@ -388,7 +479,7 @@ function QuizContent() {
                       key={index}
                       type="button"
                       onClick={() => handleAnswer(index)}
-                      disabled={selectedAnswer !== null}
+                      disabled={selectedAnswer !== null || savingResult}
                       aria-pressed={isSelected}
                       className={`flex w-full items-center gap-4 rounded-xl border-2 p-4 text-left transition focus:outline-none focus:ring-4 focus:ring-indigo-200 disabled:cursor-default ${optionStyle}`}
                     >
@@ -396,7 +487,9 @@ function QuizContent() {
                         {String.fromCharCode(65 + index)}
                       </span>
 
-                      <span className="flex-1 font-semibold">{option}</span>
+                      <span className="flex-1 font-semibold">
+                        {option}
+                      </span>
 
                       {showResult && isCorrect && (
                         <span className="text-sm font-bold text-emerald-700">
@@ -435,16 +528,27 @@ function QuizContent() {
                 </div>
               )}
 
+              {saveError && (
+                <p
+                  role="alert"
+                  className="mt-5 rounded-xl bg-red-50 p-4 text-sm font-medium text-red-700"
+                >
+                  {saveError}
+                </p>
+              )}
+
               <div className="mt-8 flex justify-end">
                 <button
                   type="button"
                   onClick={handleNext}
-                  disabled={selectedAnswer === null}
+                  disabled={selectedAnswer === null || savingResult}
                   className="rounded-xl bg-indigo-600 px-7 py-3 font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
                 >
-                  {currentQuestion === questions.length - 1
-                    ? "See My Results →"
-                    : "Next Question →"}
+                  {savingResult
+                    ? "Saving Result..."
+                    : currentQuestion === questions.length - 1
+                      ? "See My Results →"
+                      : "Next Question →"}
                 </button>
               </div>
             </section>
@@ -456,7 +560,11 @@ function QuizContent() {
         ) : (
           <section className="rounded-3xl border border-slate-200 bg-white p-7 text-center shadow-sm md:p-10">
             <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-yellow-100 text-5xl">
-              {percentage >= 80 ? "🏆" : percentage >= 60 ? "🌟" : "💪"}
+              {percentage >= 80
+                ? "🏆"
+                : percentage >= 60
+                  ? "🌟"
+                  : "💪"}
             </div>
 
             <p className="mt-6 text-sm font-bold uppercase tracking-wider text-indigo-600">
@@ -472,7 +580,8 @@ function QuizContent() {
             </h1>
 
             <p className="mt-3 text-slate-500">
-              You have completed the {chapter ? formatTitle(chapter) : "lesson"} quiz.
+              You have completed the{" "}
+              {chapter ? formatTitle(chapter) : "lesson"} quiz.
             </p>
 
             <div className="my-8 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 p-7">
@@ -487,7 +596,10 @@ function QuizContent() {
               <p className="mt-3 font-semibold text-slate-600">
                 {score} out of {questions.length} correct answers
               </p>
-              <p className="mt-3 font-bold text-amber-600">⭐ +{score * 10 + 5} XP earned</p>
+
+              <p className="mt-3 font-bold text-amber-600">
+                ⭐ +{xpEarned} XP earned
+              </p>
             </div>
 
             <div className="mb-8 grid grid-cols-2 gap-4">
@@ -495,6 +607,7 @@ function QuizContent() {
                 <p className="text-2xl font-black text-emerald-700">
                   {score}
                 </p>
+
                 <p className="mt-1 text-xs font-semibold text-emerald-700">
                   Correct Answers
                 </p>
@@ -504,6 +617,7 @@ function QuizContent() {
                 <p className="text-2xl font-black text-rose-700">
                   {questions.length - score}
                 </p>
+
                 <p className="mt-1 text-xs font-semibold text-rose-700">
                   Incorrect Answers
                 </p>
@@ -532,6 +646,7 @@ function QuizContent() {
     </main>
   );
 }
+
 export default function QuizPage() {
   return (
     <Suspense
