@@ -1,0 +1,249 @@
+
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================================
+   1. TEXT SIZE
+========================================= */
+
+html[data-text-size="small"] {
+  font-size: 87.5% !important;
+}
+
+html[data-text-size="default"] {
+  font-size: 100% !important;
+}
+
+html[data-text-size="large"] {
+  font-size: 112.5% !important;
+}
+
+html[data-text-size="extra-large"] {
+  font-size: 125% !important;
+}
+
+
+
+/* =========================================
+   2. HIGH CONTRAST
+========================================= */
+
+html[data-high-contrast="true"] body {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+/* Remove gradients and decorative shadows */
+html[data-high-contrast="true"] body * {
+  border-color: #000000 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  background-image: none !important;
+}
+
+/* Neutralize page surfaces */
+html[data-high-contrast="true"] body main,
+html[data-high-contrast="true"] body section,
+html[data-high-contrast="true"] body article,
+html[data-high-contrast="true"] body aside,
+html[data-high-contrast="true"] body header,
+html[data-high-contrast="true"] body footer,
+html[data-high-contrast="true"] body nav,
+html[data-high-contrast="true"] body div {
+  background-color: #ffffff !important;
+}
+
+/* General text */
+html[data-high-contrast="true"] body h1,
+html[data-high-contrast="true"] body h2,
+html[data-high-contrast="true"] body h3,
+html[data-high-contrast="true"] body h4,
+html[data-high-contrast="true"] body p,
+html[data-high-contrast="true"] body span,
+html[data-high-contrast="true"] body label,
+html[data-high-contrast="true"] body li,
+html[data-high-contrast="true"] body strong {
+  color: #000000 !important;
+}
+
+/* Links */
+html[data-high-contrast="true"] body a {
+  color: #000000 !important;
+  text-decoration: underline !important;
+}
+
+/* Default buttons: white background, black text */
+html[data-high-contrast="true"] body button,
+html[data-high-contrast="true"] body a[class*="bg-"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+}
+
+/* Buttons with white text: black background */
+html[data-high-contrast="true"] body button[class*="text-white"],
+html[data-high-contrast="true"] body button:has([class*="text-white"]),
+html[data-high-contrast="true"] body a[class*="text-white"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #000000 !important;
+}
+
+/* Keep text inside dark buttons white */
+html[data-high-contrast="true"] body button[class*="text-white"] *,
+html[data-high-contrast="true"] body button:has([class*="text-white"]) *,
+html[data-high-contrast="true"] body a[class*="text-white"] * {
+  color: #ffffff !important;
+}
+
+/* Hover and selected buttons */
+html[data-high-contrast="true"] body button:hover,
+html[data-high-contrast="true"] body button[aria-pressed="true"],
+html[data-high-contrast="true"] body button[aria-selected="true"],
+html[data-high-contrast="true"] body button[aria-checked="true"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* Keep selected button text white */
+html[data-high-contrast="true"] body button:hover *,
+html[data-high-contrast="true"] body button[aria-pressed="true"] *,
+html[data-high-contrast="true"] body button[aria-selected="true"] *,
+html[data-high-contrast="true"] body button[aria-checked="true"] * {
+  color: #ffffff !important;
+}
+
+/* Form controls */
+html[data-high-contrast="true"] body input,
+html[data-high-contrast="true"] body textarea,
+html[data-high-contrast="true"] body select {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+}
+
+/* Quiz and selectable cards */
+html[data-high-contrast="true"] body [role="radio"],
+html[data-high-contrast="true"] body [role="option"],
+html[data-high-contrast="true"] body [role="checkbox"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #000000 !important;
+}
+
+/* Selected options */
+html[data-high-contrast="true"] body [aria-checked="true"],
+html[data-high-contrast="true"] body [data-selected="true"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html[data-high-contrast="true"] body [aria-checked="true"] *,
+html[data-high-contrast="true"] body [data-selected="true"] * {
+  color: #ffffff !important;
+}
+
+/* =========================================
+   3. DYSLEXIA-FRIENDLY READING
+========================================= */
+
+html[data-dyslexia-friendly="true"] body,
+html[data-dyslexia-friendly="true"] body * {
+  font-family: Arial, Verdana, sans-serif !important;
+  letter-spacing: 0.04em !important;
+  word-spacing: 0.12em !important;
+}
+
+html[data-dyslexia-friendly="true"] body p,
+html[data-dyslexia-friendly="true"] body li {
+  line-height: 1.9 !important;
+}
+
+/* =========================================
+   4. LINE SPACING
+========================================= */
+
+html[data-line-spacing="normal"] body p,
+html[data-line-spacing="normal"] body li,
+html[data-line-spacing="normal"] body label {
+  line-height: 1.5 !important;
+}
+
+html[data-line-spacing="relaxed"] body p,
+html[data-line-spacing="relaxed"] body li,
+html[data-line-spacing="relaxed"] body label {
+  line-height: 1.9 !important;
+}
+
+html[data-line-spacing="wide"] body p,
+html[data-line-spacing="wide"] body li,
+html[data-line-spacing="wide"] body label {
+  line-height: 2.3 !important;
+}
+
+/* =========================================
+   5. FOCUS MODE
+========================================= */
+
+html[data-focus-mode="true"] body header,
+html[data-focus-mode="true"] body aside,
+html[data-focus-mode="true"] body footer {
+  opacity: 0.25;
+  transition: opacity 0.2s ease;
+}
+
+html[data-focus-mode="true"] body header:hover,
+html[data-focus-mode="true"] body aside:hover,
+html[data-focus-mode="true"] body footer:hover,
+html[data-focus-mode="true"] body header:focus-within,
+html[data-focus-mode="true"] body aside:focus-within,
+html[data-focus-mode="true"] body footer:focus-within {
+  opacity: 1;
+}
+
+/* =========================================
+   6. REDUCE MOTION
+========================================= */
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* =========================================
+   7. KEYBOARD ACCESSIBILITY
+========================================= */
+
+body :focus-visible {
+  outline: 3px solid #6366f1 !important;
+  outline-offset: 3px !important;
+}
