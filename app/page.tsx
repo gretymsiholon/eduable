@@ -1,11 +1,56 @@
+import HomepageNavbar, {
+  SubjectAccessLink,
+} from "@/components/homepage-navbar";
 
 const subjects = [
-  { name: "Mathematics", detail: "Explore numbers and problem solving", icon: "🔢", color: "bg-blue-100", text: "text-blue-700" },
-  { name: "Science", detail: "Discover how the world works", icon: "🔬", color: "bg-purple-100", text: "text-purple-700" },
-  { name: "Indonesian", detail: "Read, write, and express yourself", icon: "📚", color: "bg-yellow-100", text: "text-yellow-700" },
-  { name: "English", detail: "Learn a language through activities", icon: "🌎", color: "bg-pink-100", text: "text-pink-700" },
-  { name: "Social Studies", detail: "Understand people and society", icon: "🌏", color: "bg-green-100", text: "text-green-700" },
-  { name: "Arts & Creativity", detail: "Create, imagine, and express", icon: "🎨", color: "bg-orange-100", text: "text-orange-700" },
+  {
+    name: "Mathematics",
+    slug: "mathematics",
+    detail: "Explore numbers and problem solving",
+    icon: "🔢",
+    color: "bg-blue-100",
+    text: "text-blue-700",
+  },
+  {
+    name: "Science",
+    slug: "science",
+    detail: "Discover how the world works",
+    icon: "🔬",
+    color: "bg-purple-100",
+    text: "text-purple-700",
+  },
+  {
+    name: "Indonesian",
+    slug: "indonesian",
+    detail: "Read, write, and express yourself",
+    icon: "📚",
+    color: "bg-yellow-100",
+    text: "text-yellow-700",
+  },
+  {
+    name: "English",
+    slug: "english",
+    detail: "Learn a language through activities",
+    icon: "🌎",
+    color: "bg-pink-100",
+    text: "text-pink-700",
+  },
+  {
+    name: "Social Studies",
+    slug: "social-studies",
+    detail: "Understand people and society",
+    icon: "🌏",
+    color: "bg-green-100",
+    text: "text-green-700",
+  },
+  {
+    name: "Arts & Creativity",
+    slug: "arts-creativity",
+    detail: "Create, imagine, and express",
+    icon: "🎨",
+    color: "bg-orange-100",
+    text: "text-orange-700",
+  },
 ];
 
 const features = [
@@ -18,34 +63,7 @@ export default function Home() {
   return (
     <main className="min-h-screen overflow-hidden bg-white text-slate-800">
       {/* Navigation */}
-      <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/90 backdrop-blur-lg">
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-10">
-          <a href="#" className="flex items-center gap-2.5" aria-label="EduAble home">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 text-xl font-bold text-white shadow-lg shadow-blue-200">
-              E
-            </div>
-            <span className="text-2xl font-extrabold tracking-tight text-slate-900">
-              Edu<span className="text-blue-600">Able</span>
-            </span>
-          </a>
-
-          <div className="hidden items-center gap-9 text-sm font-medium text-slate-600 md:flex">
-            <a href="#tentang" className="transition hover:text-blue-600">About</a>
-            <a href="#fitur" className="transition hover:text-blue-600">Features</a>
-            <a href="#mata-pelajaran" className="transition hover:text-blue-600">Subjects</a>
-            <a href="#aksesibilitas" className="transition hover:text-blue-600">Accessibility</a>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <a href="/login" className="hidden rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 sm:block">
-              Log in
-            </a>
-            <a href="/register" className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-200 transition hover:bg-blue-700">
-              Get Started
-            </a>
-          </div>
-        </nav>
-      </header>
+      <HomepageNavbar />
 
       {/* Hero */}
       <section className="relative isolate">
@@ -207,16 +225,33 @@ export default function Home() {
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {subjects.map((subject) => (
-              <article key={subject.name} className="group rounded-3xl border border-white bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-100/70">
-                <div className={`flex h-14 w-14 items-center justify-center rounded-2xl text-2xl ${subject.color}`}>
-                  {subject.icon}
-                </div>
-                <h3 className="mt-5 text-lg font-extrabold text-slate-900">{subject.name}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-500">{subject.detail}</p>
-                <div className={`mt-5 text-sm font-bold ${subject.text}`}>
-                  Explore subject <span className="transition group-hover:ml-2">→</span>
-                </div>
-              </article>
+              <SubjectAccessLink
+                key={subject.slug}
+                targetPath={`/subjects/${subject.slug}`}
+                ariaLabel={`Explore ${subject.name}`}
+                className="block"
+              >
+                <article className="group h-full rounded-3xl border border-white bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-100/70">
+                  <div
+                    className={`flex h-14 w-14 items-center justify-center rounded-2xl text-2xl ${subject.color}`}
+                  >
+                    {subject.icon}
+                  </div>
+
+                  <h3 className="mt-5 text-lg font-extrabold text-slate-900">
+                    {subject.name}
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-6 text-slate-500">
+                    {subject.detail}
+                  </p>
+
+                  <div className={`mt-5 text-sm font-bold ${subject.text}`}>
+                    Explore subject{" "}
+                    <span className="transition group-hover:ml-2">→</span>
+                  </div>
+                </article>
+              </SubjectAccessLink>
             ))}
           </div>
         </div>

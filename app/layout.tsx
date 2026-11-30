@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next";
 import { AccessibilityProvider } from "./accessibility/accessibility-provider";
+import { AuthProvider } from "@/components/auth/auth-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,7 +19,9 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <AccessibilityProvider>
-          {children}
+          <AuthProvider>
+            {children}
+          </AuthProvider>
         </AccessibilityProvider>
       </body>
     </html>

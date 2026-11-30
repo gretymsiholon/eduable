@@ -38,6 +38,7 @@ export async function updateSession(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims ?? null;
+  const isAuthenticated = Boolean(claims);
 
   const pathname = request.nextUrl.pathname;
 
@@ -46,6 +47,8 @@ export async function updateSession(request: NextRequest) {
     "/profile",
     "/settings",
     "/subjects",
+    "/progress",
+    "/achievements",
   ];
 
   const isProtectedRoute = protectedRoutes.some(
@@ -53,10 +56,31 @@ export async function updateSession(request: NextRequest) {
       pathname === route || pathname.startsWith(`${route}/`)
   );
 
-  if (isProtectedRoute && !claims) {
+  const authRoutes = ["/login", "/register"];
+  const isAuthRoute = authRoutes.includes(pathname);
+
+  if (isProtectedRoute && !isAuthenticated) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
-    redirectUrl.searchParams.set("error", "authentication_required");
+    redirectUrl.search = "";
+    redirectUrl.searchParams.set(
+      "error",
+      "authentication_required"
+    );
+
+    const redirectResponse = NextResponse.redirect(redirectUrl);
+
+    supabaseResponse.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie);
+    });
+
+    return redirectResponse;
+  }
+
+  if (isAuthRoute && isAuthenticated) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = "/dashboard";
+    redirectUrl.search = "";
 
     const redirectResponse = NextResponse.redirect(redirectUrl);
 
