@@ -49,7 +49,7 @@ export default function RegisterPage() {
       email: normalizedEmail,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/`,
         data: {
           full_name: fullName.trim(),
           display_name: fullName.trim().split(/\s+/)[0],
@@ -65,7 +65,7 @@ export default function RegisterPage() {
     }
 
     if (data.session) {
-      router.replace("/dashboard");
+      router.replace("/");
       router.refresh();
       return;
     }

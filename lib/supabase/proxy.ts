@@ -79,7 +79,7 @@ export async function updateSession(request: NextRequest) {
 
   if (isAuthRoute && isAuthenticated) {
     const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = "/dashboard";
+    redirectUrl.pathname = "/";
     redirectUrl.search = "";
 
     const redirectResponse = NextResponse.redirect(redirectUrl);

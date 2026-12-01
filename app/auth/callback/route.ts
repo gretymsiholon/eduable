@@ -7,8 +7,11 @@ export async function GET(request: NextRequest) {
   const code = requestUrl.searchParams.get("code");
   const next = requestUrl.searchParams.get("next");
 
-  // Only allow the intended internal destination.
-  const safeNext = next === "/dashboard" ? next : "/dashboard";
+  // Only allow internal destinations.
+  const safeNext =
+    next && next.startsWith("/") && !next.startsWith("//")
+      ? next
+      : "/";
 
   if (!code) {
     return NextResponse.redirect(
