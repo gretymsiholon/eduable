@@ -4,7 +4,17 @@
 
 EduAble is an inclusive digital learning platform designed for students in Grades 1–9. It provides an adaptable learning experience that accommodates different learning preferences and accessibility needs.
 
-The platform aims to make digital education more accessible, engaging, and enjoyable for every child.
+## Demo Access
+
+You can explore EduAble using the demonstration account below.
+
+| Detail | Information |
+|---|---|
+| Website | https://eduable-omega.vercel.app |
+| Email | `gerraldanggara@gmail.com` |
+| Password | `Horizon12` |
+
+*Registration is currently limited. If you would like to create an account, please contact me at gretymsiholon@gmail.com to request access.*
 
 ## Project Overview
 
@@ -18,10 +28,12 @@ EduAble is designed for all learners, including children who may benefit from ad
 - **Explore Subjects** – Browse learning subjects and grade levels from Grade 1 to Grade 9.
 - **Learning Materials** – Access structured lessons and educational content.
 - **Interactive Quizzes** – Complete assessments with immediate feedback and explanations.
-- **Learning Progress** – Track quiz results, completed chapters, and learning activities.
+- **Learning Progress** – Track quiz results and learning performance.
 - **Achievements and Gamification** – Encourage learning through XP, milestones, and achievements.
 - **User Profile** – Customize profile information and avatar.
 - **Learning Preferences** – Configure personal learning and application preferences.
+- **Authentication** – Register and sign in using an individual account.
+- **Database Integration** – Integrated with Supabase PostgreSQL to manage user profiles, settings, and quiz results, allowing user data to persist across sessions and devices.
 
 ## Accessibility Features
 
@@ -46,72 +58,25 @@ The goal is to provide a more flexible learning environment without restricting 
 | React | User interface development |
 | TypeScript | Type-safe development |
 | Tailwind CSS | Styling and responsive layouts |
-| Browser Local Storage | Local persistence for user preferences and learning data |
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js
-- npm
-
-### Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/gretymsiholon/eduable.git
-```
-
-Navigate to the project directory:
-
-```bash
-cd eduable
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Start the development server:
-
-```bash
-npm run dev
-```
-
-The application will be available at `http://localhost:3000`.
-
-## Project Structure
-
-```text
-eduable/
-├── app/              # Application pages and routing
-├── components/       # Reusable UI components
-├── lib/              # Utility functions and application logic
-├── public/           # Static assets
-├── README.md
-├── package.json
-└── tsconfig.json
-```
+| Supabase Authentication | User registration and authentication |
+| Supabase PostgreSQL | Database and persistent user data |
+| Supabase SSR | Server-side authentication and session management |
+| Vercel | Application deployment and hosting |
 
 ## Development Status
 
 EduAble is currently under active development as a competition project.
 
-The current implementation focuses on the frontend experience and uses browser local storage for selected user data and learning progress.
+The current implementation includes user authentication, database integration, learning interfaces, interactive quizzes, progress tracking, and accessibility features.
 
-Backend integration, centralized data storage, and authentication are planned for future development.
+Some learning materials and quiz content are currently implemented as predefined content and are still being expanded and refined.
 
 ## Future Development
 
-- Supabase authentication and database integration.
-- Cross-device learning progress synchronization.
-- Expanded learning materials and interactive activities.
+- Expanded and grade-specific learning materials.
+- More interactive learning activities and assessments.
+- Enhanced learning progress and achievement tracking.
 - Further accessibility improvements.
-- Parent and teacher support features.
+- Teacher and parent support features.
+- Additional learning personalization.
 
-## License
-
-This project is developed as part of a competition. All rights and licensing terms are subject to the competition requirements.
