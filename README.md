@@ -2,7 +2,7 @@
 
 **Every child learns differently. Education should adapt to the learner, not the other way around.**
 
-EduAble is an inclusive digital learning platform designed for students in Grades 1–9. It provides an adaptable learning experience that accommodates different learning preferences and accessibility needs.
+EduAble is an inclusive digital learning platform designed for students in Grades 1–9. It provides an adaptable learning experience that accommodates different learning preferences and accessibility needs through a fun, game-based learning system that makes learning more engaging and enjoyable.
 
 ## Demo Access
 
@@ -28,12 +28,12 @@ EduAble is designed for all learners, including children who may benefit from ad
 - **Explore Subjects** – Browse learning subjects and grade levels from Grade 1 to Grade 9.
 - **Learning Materials** – Access structured lessons and educational content.
 - **Interactive Quizzes** – Complete assessments with immediate feedback and explanations.
-- **Learning Progress** – Track quiz results and learning performance.
+- **Adaptive Progress** – Track quiz results and learning performance eveytime lesson learned.
 - **Achievements and Gamification** – Encourage learning through XP, milestones, and achievements.
 - **User Profile** – Customize profile information and avatar.
 - **Learning Preferences** – Configure personal learning and application preferences.
 - **Authentication** – Register and sign in using an individual account.
-- **Database Integration** – Integrated with Supabase PostgreSQL to manage user profiles, settings, and quiz results, allowing user data to persist across sessions and devices.
+- **Database Integration** – Allowing user data to persist across sessions and devices.
 
 ## Accessibility Features
 
